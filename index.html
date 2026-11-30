@@ -429,6 +429,27 @@ table.bio th{font-size:12.5px;margin-bottom:2px}
 @media(max-width:520px){.ld-l{display:none}.ld-s{display:inline}.ld-bar .ld-btn{padding:9px 13px;font-size:14px}.ld-brand small{display:none}.ld-cta .ld-btn{flex:1 1 100%}.ld-brand{font-size:15px}.ld-pc{width:calc(50% - 7px)}}
 @media(prefers-reduced-motion:reduce){.ld-mk img{animation:none}}
 .pcd.kg{background:#2f6fe0;color:#fff;border-color:#2f6fe0}.ld-ft .ld-w>p:last-child{margin-bottom:0}
+.pk-md{margin:0 0 12px}
+.pk-map{position:relative;border:1px solid var(--b);border-radius:22px;padding:8px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,var(--p) 14%,var(--c)),var(--c));box-shadow:0 18px 40px -26px #0008}
+.pk-map svg{width:100%;height:auto;display:block}
+.pk{cursor:pointer;stroke:var(--p);stroke-width:2.2;stroke-linejoin:round;transition:filter .2s,stroke-width .2s}.pk:hover,.pk:focus{outline:none;stroke:var(--gold);stroke-width:4;filter:drop-shadow(0 0 10px var(--gold)) brightness(1.12)}.pk.on{stroke:var(--gold);stroke-width:3}
+.pk-t{font:800 16px system-ui;fill:var(--t);paint-order:stroke;stroke:var(--c);stroke-width:4px;stroke-linejoin:round;pointer-events:none;text-anchor:middle}.pk-s{font:600 13px system-ui}
+.pk-n text{fill:var(--m);font:800 11px system-ui}.pk-pin{pointer-events:none}.pk-pu{fill:none;stroke:var(--gold);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pkp 2.2s ease-out infinite}.pk-pu.d{animation-delay:1.1s}
+@keyframes pkp{from{transform:scale(1);opacity:.9}to{transform:scale(4);opacity:0}}
+.pk-tip{display:none;position:absolute;z-index:3;pointer-events:none;width:160px;padding:9px 11px;border-radius:12px;background:var(--s);color:#fff;font-size:12.5px;line-height:1.45;box-shadow:0 10px 22px -8px #000a}.pk-tip i{opacity:.7}
+.pk-lg{position:absolute;left:14px;bottom:12px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--m)}.pk-lg i{width:90px;height:8px;border-radius:9px;background:linear-gradient(90deg,hsl(212 85% 48% / .16),hsl(212 85% 48% / .9))}
+#pkdlg{width:min(760px,95vw);max-height:92vh;padding:0;border:0;border-radius:24px;overflow:auto;color:var(--t);background:var(--c)}#pkdlg::backdrop{background:#0b1f40b0;backdrop-filter:blur(5px)}#pkdlg[open]{animation:pkin .3s cubic-bezier(.2,.9,.3,1.15)}@keyframes pkin{from{opacity:0;transform:translateY(24px) scale(.94)}}
+.pk-hd{position:relative;padding:26px 24px 20px;color:#fff;background:radial-gradient(90% 140% at 100% 0,hsl(calc(var(--h) + 40) 80% 55% / .55),#0000 60%),linear-gradient(135deg,hsl(var(--h) 70% 36%),hsl(var(--h) 75% 22%))}.pk-hd small{display:block;opacity:.8;font-weight:600;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}.pk-hd h3{margin:4px 0 8px;font:800 clamp(26px,5vw,36px)/1.1 Georgia,serif}.pk-sm{display:inline-block;padding:3px 12px;border-radius:99px;background:#ffffff26;font-size:13px;font-weight:600}
+.pk-x{position:absolute;right:12px;top:12px;width:38px;height:38px;border-radius:50%;border:0;background:#ffffff2e;color:#fff;font-size:17px;cursor:pointer}
+.pk-bd{padding:18px 22px 22px}.pk-bd h4{margin:20px 0 8px;font:800 13px system-ui;text-transform:uppercase;letter-spacing:.07em;color:var(--m)}
+.pk-st{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.pk-st.s2{margin-top:9px}.pk-st div{text-align:center;padding:12px 4px;border-radius:14px;background:var(--bg);border:1px solid var(--b)}.pk-st b{display:block;font:800 clamp(17px,3.4vw,23px) Georgia,serif;color:var(--p)}.pk-st span{display:block;font-size:12px;color:var(--m)}.pk-st em{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--gold);margin-top:2px}
+.pk-gb{display:flex;height:34px;border-radius:99px;overflow:hidden;background:var(--b)}.pk-gb i{display:grid;place-items:center;font:700 13px system-ui;font-style:normal;color:#fff;background:#2f6fe0;white-space:nowrap;transition:width .6s}.pk-gb i.p{background:#d9487d}.pk-gl{display:flex;justify-content:space-between;font-size:13px;color:var(--m);margin-top:5px}
+.pk-mz{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px}.pk-tl{aspect-ratio:1;border-radius:16px;border:1px solid var(--b);background:var(--bg);color:var(--t);cursor:pointer;display:grid;place-items:center;font:800 22px Georgia,serif;animation:pkt .45s both;animation-delay:calc(var(--i) * 40ms);transition:transform .15s,box-shadow .15s}.pk-tl small{display:block;font:700 10px system-ui;color:var(--m);text-transform:uppercase}.pk-tl:hover{transform:translateY(-4px) rotate(-2deg)}
+.pk-tl.on{background:linear-gradient(135deg,hsl(var(--h) 70% 46%),hsl(var(--h) 75% 30%));color:#fff;border-color:#0000}.pk-tl.on small{color:#ffffffcc}.pk-tl.sel{box-shadow:0 0 0 3px var(--gold)}@keyframes pkt{from{opacity:0;transform:scale(.55)}}
+.pk-rd{margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--b);font-size:14px}
+.pk-nv{display:flex;gap:8px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}.pk-nv .ld-btn{padding:9px 16px;min-height:40px;font-size:14px}
+@media(max-width:560px){.pk-st{grid-template-columns:repeat(2,1fr)}.pk-bd{padding:14px 14px 18px}.pk-hd{padding:22px 18px 16px}}
+@media(prefers-reduced-motion:reduce){.pk-pu,.pk-tl,#pkdlg[open]{animation:none}}
 .ld-fl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 16px}.ld-fl button{border-radius:999px;padding:9px 18px;font-weight:700;min-height:42px}.ld-fl button.on{background:var(--p);color:var(--onp);border-color:var(--p)}
 .ld-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.ld-sum div{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:12px;text-align:center}.ld-sum b{display:block;font:800 24px Georgia,serif;color:var(--p)}.ld-sum span{font-size:12.5px;color:var(--m)}
 .ld-ch{margin-bottom:14px}.ld-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;height:150px}.ld-bars button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding:0;border:0;background:none;min-height:0!important;cursor:pointer}.ld-bars i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--gold),var(--p))}.ld-bars b{font-size:12px}.ld-bars small{font-size:10.5px;color:var(--m)}.ld-bars button:hover i{filter:brightness(1.15)}
@@ -2362,6 +2383,47 @@ const lTp=e=>{const t=tpText(e);return t&&t!='-'?t:'Segera diumumkan'};
 function showLand(){$('#lg').style.display='none';$('#app').style.display='none';$('#pub').style.display='none';$('#land').style.display='block';if(!$('#land').firstChild)landBuild();landFill();scrollTo(0,0);try{themeLbl()}catch(e){}}
 function landGo(id){const e=$('#'+id);e&&e.scrollIntoView({behavior:'smooth',block:'start'})}
 function landSkkt(m){const dl=$('#ldlg');if(dl&&dl.open)dl.close();PMODE=m;PAK=akCur();openPub()}
+/* ===== Peta interaktif Kecamatan Pasar Rebo (halaman awal) ===== */
+const PKEL=[
+{n:'Gedong',pos:'13760',rw:12,rt:117,kk:14079,l:21930,p:21977,luas:2.65,pts:'40,70 240,35 280,170 150,260 30,240',lx:125,ly:150,h:215},
+{n:'Baru',pos:'13780',rw:10,rt:79,kk:9165,l:15320,p:14802,luas:1.89,pts:'240,35 430,60 400,190 280,170',lx:335,ly:108,h:35},
+{n:'Kalisari',pos:'13790',rw:10,rt:105,kk:17195,l:27814,p:27647,luas:2.89,pts:'430,60 600,150 610,300 470,300 400,190',lx:522,ly:203,h:340},
+{n:'Cijantung',pos:'13770',rw:11,rt:110,kk:16691,l:26285,p:26478,luas:2.37,pts:'150,260 280,170 400,190 470,300 320,330 170,340',lx:295,ly:262,h:150},
+{n:'Pekayon',pos:'13710',rw:10,rt:116,kk:17633,l:27661,p:27303,luas:3.14,pts:'30,240 150,260 170,340 320,330 470,300 610,300 480,420 300,430 110,380',lx:330,ly:392,h:280}];
+const pkTot=x=>x.l+x.p,pkPad=x=>pkTot(x)/x.luas,pkF=n=>Math.round(n).toLocaleString('id-ID');
+const PKM={wil:['Wilayah',x=>0,x=>x.rw+' RW'],rw:['Jumlah RW',x=>x.rw,x=>x.rw+' RW'],pend:['Penduduk',pkTot,x=>pkF(pkTot(x))+' jiwa'],pad:['Kepadatan',pkPad,x=>pkF(pkPad(x))+' /km²']};
+let PK='Cijantung',PM='wil',PR=null;
+function pkFill(x){if(PM=='wil')return `hsl(${x.h} 62% 52% / .42)`;const v=PKEL.map(PKM[PM][1]),mn=Math.min(...v),mx=Math.max(...v),t=mx>mn?(PKM[PM][1](x)-mn)/(mx-mn):.5;return `hsl(212 85% 48% / ${(.16+.74*t).toFixed(2)})`}
+function pkMode(m){PM=m;pkRender()}
+function pkTip(e,n){const t=document.getElementById('pktip'),m=e.currentTarget.closest('.pk-map');if(!t||!m)return;const x=PKEL.find(k=>k.n==n),r=m.getBoundingClientRect();t.innerHTML=`<b>${x.n}</b><br>${x.rw} RW · ${x.rt} RT<br>${pkF(pkTot(x))} jiwa · ${pkF(pkPad(x))}/km²<br><i>Klik untuk detail</i>`;t.style.display='block';t.style.left=Math.min(r.width-170,Math.max(6,e.clientX-r.left+14))+'px';t.style.top=Math.max(6,e.clientY-r.top-12)+'px'}
+function pkTipOff(){const t=document.getElementById('pktip');if(t)t.style.display='none'}
+function pkRender(){const b=document.getElementById('l-petabox');if(!b)return;
+const poly=PKEL.map(x=>`<polygon class="pk${x.n==PK?' on':''}" style="fill:${pkFill(x)}" points="${x.pts}" tabindex="0" role="button" aria-label="Kelurahan ${x.n}, ${x.rw} RW. Buka detail" onclick="pkOpen('${x.n}')" onkeydown="if(event.key=='Enter'||event.key==' '){event.preventDefault();pkOpen('${x.n}')}" onpointermove="pkTip(event,'${x.n}')" onpointerleave="pkTipOff()"></polygon>`).join(''),
+lab=PKEL.map(x=>`<text class="pk-t" x="${x.lx}" y="${x.ly}">${x.n}<tspan class="pk-s" x="${x.lx}" dy="19">${PKM[PM][2](x)}</tspan></text>`).join(''),
+c=PKEL[3],
+leg=PM=='wil'?'':`<div class="pk-lg"><span>rendah</span><i></i><span>tinggi</span></div>`;
+b.innerHTML=`<div class="ld-fl pk-md" role="group" aria-label="Lapisan data peta">${Object.keys(PKM).map(k=>`<button class="${k==PM?'on':''}" onclick="pkMode('${k}')">${PKM[k][0]}</button>`).join('')}</div>
+<div class="pk-map"><svg viewBox="0 0 640 460" role="group" aria-label="Peta skematik lima kelurahan Kecamatan Pasar Rebo"><defs><pattern id="pkg" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="var(--b)" stroke-width="1"></path></pattern></defs><rect width="640" height="460" fill="url(#pkg)" opacity=".7"></rect>${poly}${lab}
+<g class="pk-pin" transform="translate(${c.lx},${c.ly-36})"><circle class="pk-pu" r="9"></circle><circle class="pk-pu d" r="9"></circle><circle r="7" fill="var(--gold)" stroke="#fff" stroke-width="2"></circle></g>
+<g class="pk-n" transform="translate(596,48)"><circle r="22" fill="var(--c)" stroke="var(--b)"></circle><path d="M0 -15 L7 4 L0 0 L-7 4 Z" fill="var(--p)"></path><text y="17" text-anchor="middle">U</text></g></svg>
+<div id="pktip" class="pk-tip"></div>${leg}</div>
+<p class="ld-sub pk-hint" style="margin:10px 0 0;font-size:14px">👆 Klik atau ketuk wilayah kelurahan untuk membuka detail dan peta RW-nya. <span style="color:var(--gold)">●</span> = wilayah Karang Taruna Cijantung.</p>`}
+function pkOpen(n,rw){PK=n;PR=rw||null;const k=PKEL.find(x=>x.n==n),i=PKEL.indexOf(k),isC=n=='Cijantung',un=S.units||{},ada=v=>un[String(v).padStart(2,'0')],akt=v=>ada(v)&&ada(v).status!='Tidak aktif',
+tot=pkTot(k),pl=Math.round(k.l/tot*1000)/10,pp=Math.round(k.p/tot*1000)/10,rk=f=>[...PKEL].sort((a,b)=>f(b)-f(a)).indexOf(k)+1,
+prv=PKEL[(i+4)%5],nxt=PKEL[(i+1)%5],reg=Object.keys(un).length,regA=Object.keys(un).filter(r=>un[r].status!='Tidak aktif').length;
+const tl=Array.from({length:k.rw},(_,j)=>{const v=j+1,s=String(v).padStart(2,'0');return `<button class="pk-tl${isC&&akt(v)?' on':''}${PR==v?' sel':''}" style="--i:${j}" onclick="pkOpen('${n}',${v})" aria-label="RW ${s}"><span>${s}<small>RW</small></span></button>`}).join('');
+let rd=`<p class="pk-rd m">Ketuk salah satu RW untuk melihat informasinya.</p>`;
+if(PR){const s=String(PR).padStart(2,'0'),u=ada(PR);rd=isC&&u?`<div class="pk-rd"><b>RW ${s} · ${E(u.nama)}</b> <span class="ld-tg" style="margin:0 0 0 6px;${akt(PR)?'':'background:var(--b);color:var(--m)'}">${akt(PR)?'Unit aktif':'Unit tidak aktif'}</span><div class="m" style="margin-top:6px">Anggota unit terdaftar di Karuna: <b>${(S.umem||[]).filter(x=>x.rw==s).length}</b> orang</div></div>`:`<div class="pk-rd"><b>RW ${s} · Kelurahan ${k.n}</b><div class="m" style="margin-top:6px">${isC?'Unit Karang Taruna RW ini belum terdaftar di sistem Karuna.':'Data per-RW untuk kelurahan ini belum tersedia di sistem Karuna.'}</div></div>`}
+const st=(a,b,c)=>`<div><b>${a}</b><span>${b}</span>${c?`<em>${c}</em>`:''}</div>`;
+document.getElementById('pkdlg').innerHTML=`<div class="pk-hd" style="--h:${k.h}"><button class="pk-x" onclick="this.closest('dialog').close()" aria-label="Tutup">✕</button><small>Kecamatan Pasar Rebo · Jakarta Timur</small><h3>Kelurahan ${k.n}</h3>${isC?'<span class="ld-tg">📍 Wilayah Karang Taruna kami</span>':`<span class="pk-sm">Kode pos ${k.pos}</span>`}</div>
+<div class="pk-bd"><div class="pk-st">${st(k.rw,'RW','')}${st(k.rt,'RT','')}${st(pkF(k.kk),'Kepala keluarga','')}${st(pkF(tot),'Penduduk','#'+rk(pkTot)+' dari 5')}</div>
+<div class="pk-st s2">${st(k.luas.toString().replace('.',','),'Luas (km²)','')}${st(pkF(pkPad(k)),'Jiwa / km²','#'+rk(pkPad)+' terpadat')}${st((tot/k.kk).toFixed(1).replace('.',','),'Jiwa / KK','')}${st((k.rt/k.rw).toFixed(1).replace('.',','),'RT / RW','')}</div>
+<h4>Komposisi penduduk</h4><div class="pk-gb" role="img" aria-label="Laki-laki ${pl} persen, perempuan ${pp} persen"><i style="width:${pl}%">♂ ${pl}%</i><i class="p" style="width:${pp}%">♀ ${pp}%</i></div><div class="pk-gl"><span>Laki-laki ${pkF(k.l)}</span><span>Perempuan ${pkF(k.p)}</span></div>
+<h4>Peta RW · ${k.rw} RW terdaftar</h4><div class="pk-mz" style="--h:${k.h}">${tl}</div>${rd}
+${isC?`<p class="m" style="font-size:13px;margin:10px 0 0">Warna penuh = unit RW Karang Taruna aktif di sistem Karuna (${regA} aktif dari ${reg} unit terdaftar).</p>`:''}
+<div class="pk-nv"><button class="ld-btn o" onclick="pkOpen('${prv.n}')">◀ ${prv.n}</button><button class="ld-btn p" onclick="this.closest('dialog').close()">Tutup</button><button class="ld-btn o" onclick="pkOpen('${nxt.n}')">${nxt.n} ▶</button></div>
+<p class="m" style="font-size:12px;margin:12px 0 0">Sumber: Data Kependudukan Kecamatan Pasar Rebo (timur.jakarta.go.id); luas wilayah: Laporan Tahunan Puskesmas Pasar Rebo 2021. Kepadatan dihitung dari penduduk dibagi luas. Angka dapat berbeda dengan pemutakhiran terbaru.</p></div>`;
+const d=document.getElementById('pkdlg');if(!d.open)d.showModal();const bd=d.querySelector('.pk-bd');pkRender()}
 function landBuild(){const wa=skWa()?`<a class="ld-btn o" target="_blank" rel="noopener" href="https://wa.me/${skWa()}">💬 WhatsApp Sekretaris</a>`:'';
 $('#land').innerHTML=`<header class="ld-bar"><div class="ld-w"><a class="ld-brand" href="#" onclick="scrollTo(0,0);return false"><img class="logo" alt="Logo"><span>Karuna Cijantung<small>Karang Taruna Kelurahan Cijantung</small></span></a>
 <button class="thm" onclick="cycleTheme()" aria-label="Ganti tema"></button>
@@ -2371,6 +2433,10 @@ $('#land').innerHTML=`<header class="ld-bar"><div class="ld-w"><a class="ld-bran
 </div>
 <div class="ld-mk"><div class="ld-bub" id="l-bub"></div><img id="l-mk" alt="Maskot Karuna" style="display:none"></div></div></section>
 <section class="ld-sec" id="l-tentang"><div class="ld-w ld-two"><div><h2 class="ld-h">Tentang Karang Taruna Cijantung</h2><p class="ld-sub pre2" id="l-tx" style="margin-bottom:0"></p><div class="ld-chips" id="l-div"></div><button class="ld-btn p" style="margin-top:18px" onclick="landStruk()">👥 Lihat Struktur Pengurus</button></div></div></div></section>
+<section class="ld-sec" id="l-peta" style="border-top:1px solid var(--b)"><div class="ld-w"><h2 class="ld-h">Peta Kecamatan Pasar Rebo</h2><p class="ld-sub">Pasar Rebo terdiri dari 5 kelurahan. Jelajahi pembagian kelurahan di peta interaktif. Ganti lapisan data (RW, penduduk, kepadatan), lalu klik wilayah untuk membuka popup detail beserta peta RW-nya.</p>
+<div class="ld-chips" style="margin:0 0 18px"><span>5 kelurahan</span><span>53 RW</span><span>527 RT</span><span>± 12,98 km²</span></div><div id="l-petabox"></div>
+<p class="ld-sub" style="margin:14px 0 8px;font-size:13px">Peta ini bersifat skematik (letak relatif perkiraan, bukan batas administrasi resmi). Jumlah RW dan RT bersumber dari Data Kependudukan Kecamatan Pasar Rebo (timur.jakarta.go.id), luas wilayah dari Laporan Tahunan Puskesmas Pasar Rebo 2021, dan dapat berbeda dengan pemutakhiran terbaru.</p>
+<a class="ld-btn o" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat=-6.3401&amp;mlon=106.8702#map=13/-6.3401/106.8702">🗺️ Buka peta sungguhan</a></div></section>
 <section class="ld-sec ld-alt" id="l-kegiatan"><div class="ld-w"><h2 class="ld-h">Info Kegiatan</h2><p class="ld-sub">Seluruh kegiatan Karang Taruna Cijantung, baik event maupun kegiatan rutin. Pilih periode untuk melihat keaktifan kami.</p><div id="l-up"></div><div class="ld-fl" id="l-fl"></div><div class="ld-sum" id="l-sum"></div><div id="l-chart"></div><div class="ld-card ld-cols" id="l-list"></div></div></section>
 <section class="ld-sec ld-info" id="l-info" style="display:none"><div class="ld-w"><h2 class="ld-h">📢 Pengumuman</h2><div class="ld-ans" id="l-infl"></div></div></section>
 <section class="ld-sec" id="l-skkt"><div class="ld-w"><h2 class="ld-h">Jadwal Kegiatan &amp; Pemakaian SKKT</h2><p class="ld-sub">Satu kalender untuk kegiatan Karang Taruna dan pemakaian SKKT. Cek tanggal yang masih kosong sebelum mengajukan.</p>
@@ -2378,9 +2444,10 @@ $('#land').innerHTML=`<header class="ld-bar"><div class="ld-w"><a class="ld-bran
 <div class="ld-card"><h3 style="margin:0 0 6px;font:700 18px Georgia,serif">Agenda mendatang</h3><div id="l-bk"></div></div></div></div></section>
 <footer class="ld-ft"><div class="ld-w"><img class="logo" alt="Logo"><p><b>Karang Taruna Kelurahan Cijantung</b></p><p>Kecamatan Pasar Rebo, Jakarta Timur</p><p style="font-size:12px;opacity:.6">© ${new Date().getFullYear()} Karuna Cijantung</p></div></footer>
 <button class="ld-btn f ld-fab" onclick="landSaran()" aria-label="Saran dan kritik">💬 <span class="ld-l">Saran &amp; Kritik</span><span class="ld-s">Saran</span></button>
+<dialog id="pkdlg" aria-label="Detail kelurahan" onclick="if(event.target==this)this.close()"></dialog>
 <dialog id="ldlg" onclick="if(event.target==this)this.close()"></dialog>`;
-document.querySelectorAll('#land .logo').forEach(i=>i.src=LOGO)}
-function landFill(){const t0=iso(new Date()),rd=DBON||LD.ok,ld='<p class="m" style="margin:0">Memuat data…</p>',ev=(S.events||[]).filter(e=>!e.batal),
+document.querySelectorAll('#land .logo').forEach(i=>i.src=LOGO);pkRender()}
+function landFill(){try{pkRender()}catch(e){}const t0=iso(new Date()),rd=DBON||LD.ok,ld='<p class="m" style="margin:0">Memuat data…</p>',ev=(S.events||[]).filter(e=>!e.batal),
 up=ev.filter(e=>e.tanggal>=t0).sort((a,b)=>a.tanggal<b.tanggal?-1:1),ps=ev.filter(e=>e.tanggal<t0).sort((a,b)=>a.tanggal<b.tanggal?1:-1).slice(0,6),
 mo=e=>BLN[+e.tanggal.slice(5,7)-1].slice(0,3),
 card=(e,u)=>`<article class="ld-ev" onclick="landEv(${e.id})"><div class="ld-im">${e.cover||e.foto?`<img src="${E(e.cover||e.foto)}" alt="" loading="lazy">`:'📅'}<span class="ld-dt">${+e.tanggal.slice(8,10)}<small>${mo(e)}</small></span></div><div class="ld-eb"><h3>${E(e.judul)}</h3><p>📍 ${E(lTp(e))}</p>${u?`<span class="ld-tg">${lDay(lT(e.tanggal))}</span>`:`<p>${E(D(e.tanggal))}</p>`}</div></article>`;
