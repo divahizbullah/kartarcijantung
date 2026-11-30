@@ -2403,7 +2403,6 @@ function pkMode(m){PM=m;pkRender()}
 function pkTip(e,n){const t=document.getElementById('pktip'),m=e.currentTarget.closest('.pk-map');if(!t||!m)return;const x=PKEL.find(k=>k.n==n),r=m.getBoundingClientRect();t.innerHTML=`<b>${x.n}</b><br>${x.rw} RW · ${x.rt} RT<br>${pkF(pkTot(x))} jiwa · ${pkF(pkPad(x))}/km²<br><i>Klik untuk detail</i>`;t.style.display='block';t.style.left=Math.min(r.width-170,Math.max(6,e.clientX-r.left+14))+'px';t.style.top=Math.max(6,e.clientY-r.top-12)+'px'}
 function pkTipOff(){const t=document.getElementById('pktip');if(t)t.style.display='none'}
 let PZ=null,REAL=null,FALL=null,PKLOADING=false;
-const PKURL='https://jakartasatu.jakarta.go.id/server/rest/services/Peta_Batas_Administrasi_View/Batas_Administrasi_DKI_Jakarta/MapServer/2/query?where='+encodeURIComponent("UPPER(KECAMATAN) LIKE '%PASAR REBO%'")+'&outFields=KELURAHAN,RW,KECAMATAN,KODE_RW&outSR=4326&returnGeometry=true&maxAllowableOffset=0.00003&geometryPrecision=6&resultRecordCount=2000&f=geojson';
 let PKSTAT='';
 const PKNB=[['Kec. Kramat Jati',582,110],['Kec. Pasar Minggu',100,290],['Kec. Jagakarsa',36,655],['Kec. Ciracas',720,835],['Kec. Cimanggis',166,1365]];
 function pkAkt(n,v){const SS=(typeof S=='object'&&S)?S:{},u=(SS.units||{})[String(v).padStart(2,'0')];return n=='Cijantung'&&!!u&&u.status!='Tidak aktif'}
@@ -2439,8 +2438,17 @@ function pkRetry(){PKLOADING=false;REAL=null;PKSTAT='loading';pkRender();pkLoadR
 function pkLoadReal(){if(REAL||PKLOADING)return;PKLOADING=true;PKSTAT='loading';
 try{const u=localStorage.getItem('pk_real_user');if(u){const g=pkBuild(JSON.parse(u));if(g){REAL=g;PKLOADING=false;PKSTAT='';pkRender();return}}}catch(e){}
 try{const c=sessionStorage.getItem('pk_real_v1');if(c){const g=pkBuild(JSON.parse(c));if(g){REAL=g;PKLOADING=false;pkRender();return}}}catch(e){}
-const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);
-fetch(PKURL,{signal:ac.signal}).then(r=>r.json()).then(j=>{const g=pkBuild(j);if(g){REAL=g;PKSTAT='';try{sessionStorage.setItem('pk_real_v1',JSON.stringify(j))}catch(e){}pkRender()}}).catch(()=>{}).finally(()=>{clearTimeout(tm);PKLOADING=false;if(!REAL){PKSTAT='fail';pkRender()}})}
+pkFetchAny().then(r=>{if(r){REAL=r.g;PKSTAT='';try{sessionStorage.setItem('pk_real_v1',JSON.stringify(r.j))}catch(e){}}else PKSTAT='fail'}).catch(()=>{PKSTAT='fail'}).finally(()=>{PKLOADING=false;pkRender()})}
+let PKERR='';
+async function pkFetchOne(u){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(j.error)throw new Error(String(j.error.message||'kueri ditolak server'));
+if(j.features&&j.features[0]&&j.features[0].attributes&&!j.features[0].properties)j.features=j.features.map(f=>({type:'Feature',properties:f.attributes,geometry:f.geometry&&f.geometry.rings?{type:'Polygon',coordinates:f.geometry.rings}:null}));return j}finally{clearTimeout(tm)}}
+async function pkFetchAny(){const B=['https://jakartasatu.jakarta.go.id/server/rest/services/Peta_Batas_Administrasi_View/Batas_Administrasi_DKI_Jakarta/MapServer/2/query','https://jakartasatu.jakarta.go.id/server/rest/services/BATAS_ADMINSTRASI_RW_DKI_JAKARTA/MapServer/0/query'],
+env='&geometry=106.82%2C-6.37%2C106.91%2C-6.28&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects',
+W=["where="+encodeURIComponent("UPPER(KECAMATAN) LIKE '%PASAR REBO%'"),"where="+encodeURIComponent("KECAMATAN='PASAR REBO'"),"where="+encodeURIComponent("UPPER(KELURAHAN) IN ('CIJANTUNG','GEDONG','BARU','KALISARI','PEKAYON')"),"where=1%3D1"+env],
+tail='&outFields=*&outSR=4326&returnGeometry=true&maxAllowableOffset=0.00003&geometryPrecision=6&resultRecordCount=2000';
+let err='';
+for(const base of B){let net=false;for(const w of W){for(const f of ['geojson','json']){try{const j=await pkFetchOne(base+'?'+w+tail+'&f='+f),g=pkBuild(j);if(g)return{g,j};err='data diterima tetapi tidak cocok ('+((j.features||[]).length)+' fitur)'}catch(e){if(e.name=='AbortError')err='waktu habis';else if(/Failed to fetch|NetworkError|Load failed/i.test(e.message)){err='diblokir browser/jaringan (kemungkinan CORS)';net=true}else err=e.message;if(net)break}}if(net)break}}
+PKERR=err;return null}
 function pkTween(svg,a,t){const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;if(rm||a.every((v,i)=>Math.abs(v-t[i])<.5)){svg.setAttribute('viewBox',t.join(' '));return}
 const t0=performance.now(),D=560,st=now=>{if(!svg.isConnected)return;let p=Math.min(1,(now-t0)/D);p=1-Math.pow(1-p,3);svg.setAttribute('viewBox',a.map((v,i)=>v+(t[i]-v)*p).join(' '));if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 function pkBack(){PZ=null;PR=null;pkRender()}
@@ -2462,7 +2470,7 @@ const c=G.kel.Cijantung,pin=PZ?'':`<g class="pk-pin" transform="translate(${c.lx
 const cmp=`<g class="pk-n" transform="translate(${(tv[0]+tv[2]-55*sc).toFixed(1)},${(tv[1]+70*sc).toFixed(1)}) scale(${sc.toFixed(4)})"><path d="M0 -58 L22 0 L0 -12 L-22 0 Z" fill="var(--t)"></path><text y="42" text-anchor="middle">U</text></g>`;
 const leg=PM=='wil'||PZ?'':`<div class="pk-lg"><span>rendah</span><i></i><span>tinggi</span></div>`;
 const src=G.real?'Batas kelurahan dan RW: data resmi Batas RW JakartaSatu, Pemprov DKI Jakarta.':'';
-const ctl=G.real?'':`<br><small class="m">${PKSTAT=='loading'?'Memuat batas RW resmi dari JakartaSatu…':(PKSTAT&&PKSTAT!='fail'?PKSTAT:'Batas RW resmi belum berhasil dimuat, jadi susunan RW belum ditampilkan agar tidak keliru.')}</small>${PKSTAT=='loading'?'':`<br><button class="pk-mini" onclick="pkRetry()">↻ Coba muat ulang</button> <label class="pk-mini">📂 Unggah GeoJSON RW<input type="file" accept=".json,.geojson,application/json" hidden onchange="pkFile(this)"></label>`}`;
+const ctl=G.real?'':`<br><small class="m">${PKSTAT=='loading'?'Memuat batas RW resmi dari JakartaSatu…':(PKSTAT&&PKSTAT!='fail'?PKSTAT:'Batas RW resmi belum berhasil dimuat'+(PKERR?' ('+PKERR+')':'')+', jadi susunan RW belum ditampilkan agar tidak keliru.')}</small>${PKSTAT=='loading'?'':`<br><button class="pk-mini" onclick="pkRetry()">↻ Coba muat ulang</button> <label class="pk-mini">📂 Unggah GeoJSON RW<input type="file" accept=".json,.geojson,application/json" hidden onchange="pkFile(this)"></label>`}`;
 b.innerHTML=`<div class="ld-fl pk-md" role="group" aria-label="Lapisan data peta">${Object.keys(PKM).map(k=>`<button class="${k==PM?'on':''}" onclick="pkMode('${k}')">${PKM[k][0]}</button>`).join('')}</div>
 <div class="pk-lay"><div class="pk-map">${PZ?`<button class="pk-back" onclick="pkBack()">← Semua kelurahan</button>`:''}<svg class="pk-sv" viewBox="${from.join(' ')}" role="group" aria-label="${PZ?'Peta RW Kelurahan '+PZ:'Peta lima kelurahan Kecamatan Pasar Rebo'}">${defs}${grp}${lab}${nbl}${pin}${cmp}</svg>
 <div id="pktip" class="pk-tip"></div>${leg}</div><aside class="pk-side" id="pkside" aria-live="polite">${pkDetail()}</aside></div>
