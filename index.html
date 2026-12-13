@@ -2740,4 +2740,105 @@ const _dr=dbRefresh;dbRefresh=function(){if($('#land').style.display=='block'){i
 setTimeout(()=>{LD.ok=1;if($('#land').style.display=='block'&&!$('#ldlg').open)landFill()},4000);
 restoreSes();/* dipanggil paling akhir: skRole(), pbLoad(), vSaran, vLanding, dan semua pembungkus enter()/go() sudah siap */
 if(!U&&location.hash!='#skkt')showLand()}
-</script></body></html>
+</script><script>
+/* ===== Notifikasi HP: pesan, chat, notifikasi, pengajuan, masukan, dan anggota online ===== */
+(()=>{
+const ada='Notification' in window;
+let reg=null,kunci='',st=null,online=null;
+const jeda={};
+if('serviceWorker' in navigator&&location.protocol!='file:'){
+  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>reg=r).catch(e=>console.warn('sw',e));
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.kcBuka)buka(e.data.kcBuka)});
+}
+function buka(d){
+  if(!U)return;
+  try{
+    if(d.t=='chat'){if(!CH.open)chToggle();chOpen(d.room)}
+    else if(d.t=='online'){if(!CH.open)chToggle()}
+    else if(d.t=='notif')nfList();
+    else go(d.t)
+  }catch(e){console.warn(e)}
+}
+async function tampil(judul,isi,data,tag){
+  if(!ada||Notification.permission!='granted')return false;
+  const o={body:String(isi||'').slice(0,160),tag,data,icon:LOGO,vibrate:[200,100,200],renotify:true};
+  try{
+    if(reg)await reg.showNotification(judul,o);
+    else{const n=new Notification(judul,o);n.onclick=()=>{focus();buka(data);n.close()}}
+    return true
+  }catch(e){console.warn('notifikasi',e);return false}
+}
+const simpan=()=>{try{st.ids=st.ids.slice(-800);localStorage.setItem(kunci,JSON.stringify(st))}catch(e){}};
+function kumpul(me){
+  const l=[],t=v=>typeof v=='number'?v:Date.parse(v)||0,
+  tambah=(id,ts,judul,isi,data)=>l.push({id,ts:t(ts),judul,isi,data});
+  if(me.k[0]=='m')(S.notif||[]).filter(n=>'m'+n.mid==me.k).forEach(n=>tambah('n'+n.id,n.tgl,'🔔 Notifikasi baru',n.teks,{t:'notif'}));
+  if(U.role=='pengurus')(S.log||[]).forEach(n=>tambah('l'+n.id,n.tgl,'📌 '+n.aktor,n.teks,{t:'notif'}));
+  (S.pesan||[]).filter(p=>p.dari.k!=me.k&&msgFor(p,me)).forEach(p=>tambah('p'+p.id,p.tgl,(p.tipe=='tugas'?'📋 Tugas dari ':'✉️ Pesan dari ')+msgName(p.dari.k),p.judul||p.isi||p.teks||'Buka aplikasi untuk membaca',{t:'pesan'}));
+  (S.pbls||[]).filter(b=>b.k!=me.k).forEach(b=>{const p=msgFind(b.pid);if(p&&msgFor(p,me))tambah('b'+b.id,b.tgl||b.ts,'↩️ Balasan dari '+msgName(b.k),b.isi||b.teks||'Ada balasan baru',{t:'pesan'})});
+  Object.values(CH.m).forEach(x=>{
+    if(x.from==me.k||!(x.grp?chKel():chCanRoom(x.room)))return;
+    if(CH.open&&CH.room==x.room&&document.visibilityState=='visible')return;
+    tambah('c'+x.id,x.ts,'💬 '+x.nama+(chIsMulti(x.room)?' · '+chRoomTitle(x.room):''),x.teks||'Mengirim lampiran',{t:'chat',room:x.room})
+  });
+  if(skRole())PB.filter(x=>x.status=='Baru').forEach(x=>tambah('s'+x._id,x.ts,'📩 Pengajuan SKKT baru',x.pihak,{t:'skreq'}));
+  if(U.role=='pengurus'&&isKS())(S.saran||[]).filter(x=>!x.baca).forEach(x=>tambah('m'+x.id,x.ts,'📝 Masukan baru',x.isi,{t:'saran'}));
+  return l
+}
+function cekOnline(){
+  if(!Object.keys(CH.pr).length)return;
+  const kini=chContacts().filter(c=>chOn(c.k)),set=new Set(kini.map(c=>c.k));
+  if(online){
+    const baru=kini.filter(c=>!online.has(c.k)&&Date.now()-(jeda[c.k]||0)>18e5);
+    baru.forEach(c=>jeda[c.k]=Date.now());
+    if(baru.length)tampil('🟢 '+(baru.length>1?baru.length+' anggota online':baru[0].nama+' sedang online'),baru.map(c=>c.nama).join(', '),{t:'online'},'kc-online')
+  }
+  online=set
+}
+function periksa(){
+  try{
+    ajakan();
+    const me=U&&msgMe();
+    if(!me){kunci='';st=null;online=null;return}
+    if(!ada||Notification.permission!='granted')return;
+    const k='kc_hp_'+me.k;
+    if(k!=kunci){kunci=k;online=null;try{st=JSON.parse(localStorage.getItem(k))}catch(e){st=null}if(!st){st={sejak:Date.now()-6e4,ids:[]};simpan()}}
+    const lama=new Set(st.ids),baru=kumpul(me).filter(x=>x.ts>=st.sejak&&!lama.has(x.id)).sort((a,b)=>a.ts-b.ts);
+    if(baru.length){
+      st.ids.push(...baru.map(x=>x.id));simpan();
+      if(baru.length>4)tampil('Karuna Cijantung',baru.length+' pemberitahuan baru',baru[baru.length-1].data,'kc-banyak');
+      else baru.forEach(x=>tampil(x.judul,x.isi,x.data,'kc-'+x.id))
+    }
+    cekOnline()
+  }catch(e){console.warn('cek notifikasi',e)}
+}
+/* Kartu ajakan izin: browser hanya mengizinkan permintaan setelah tombol ditekan */
+let kartu=null,nanti=0;
+function ajakan(){
+  const iosTab=!ada&&/iPhone|iPad/.test(navigator.userAgent);
+  const perlu=!!U&&!nanti&&(iosTab||(ada&&Notification.permission!='granted'));
+  if(!perlu){if(kartu){kartu.remove();kartu=null}return}
+  if(kartu)return;
+  const tolak=ada&&Notification.permission=='denied';
+  kartu=document.createElement('div');
+  kartu.setAttribute('role','region');kartu.setAttribute('aria-label','Izin notifikasi');
+  kartu.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;z-index:30;background:Canvas;color:CanvasText;border:1px solid var(--p);border-radius:12px;padding:14px;box-shadow:0 8px 24px #0005;font-size:14px';
+  kartu.innerHTML='<b>Notifikasi HP belum aktif</b><p style="margin:6px 0 10px">'+(iosTab?'Di iPhone/iPad: tekan Bagikan, pilih “Tambah ke Layar Utama”, lalu buka aplikasi dari ikon tersebut.':tolak?'Izin diblokir. Ketuk ikon gembok di alamat situs, ubah Notifikasi menjadi Izinkan, lalu muat ulang.':'Aktifkan agar pesan, chat, dan pemberitahuan baru muncul di HP Anda.')+'</p>'+(ada&&!tolak?'<button class="pr" data-a="1">Aktifkan notifikasi</button> ':'')+'<button data-a="0">Nanti saja</button>';
+  kartu.onclick=async e=>{
+    const a=e.target.dataset.a;if(a===undefined)return;
+    if(a=='0')nanti=1;
+    else{try{await Notification.requestPermission()}catch(x){}
+      if(Notification.permission=='granted')tampil('Notifikasi aktif','Anda akan menerima pemberitahuan Karuna Cijantung di perangkat ini.',{t:'dash'},'kc-aktif')}
+    if(kartu){kartu.remove();kartu=null}
+    periksa()
+  };
+  document.body.appendChild(kartu)
+}
+/* Periksa setiap ada data masuk, dan berkala sebagai cadangan */
+const _ch=chRefresh;chRefresh=function(m){_ch(m);periksa()};
+const _db=dbRefresh;dbRefresh=function(){_db();periksa()};
+const _pb=pbRefresh;pbRefresh=function(){_pb();periksa()};
+setInterval(periksa,5000);
+})();
+</script>
+</body></html>
