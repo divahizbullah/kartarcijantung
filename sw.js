@@ -9,3 +9,8 @@ self.addEventListener('notificationclick',e=>{
     else await self.clients.openWindow(self.registration.scope);
   }));
 });
+// Push dari server: tetap muncul walau aplikasi tertutup
+self.addEventListener('push',e=>{
+  let m={};try{m=e.data.json().data||{}}catch(x){}
+  e.waitUntil(self.registration.showNotification(m.judul||'Karuna Cijantung',{body:m.isi||'Ada pemberitahuan baru',tag:m.tag,data:m.d?JSON.parse(m.d):{t:'dash'},vibrate:[200,100,200]}));
+});
