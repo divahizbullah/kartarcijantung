@@ -519,13 +519,13 @@ table.bio th{font-size:12.5px;margin-bottom:2px}
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,doc,writeBatch,onSnapshot,getDocs,setDoc,getDoc,query,where,addDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,doc,writeBatch,onSnapshot,getDocs,setDoc,getDoc,query,where,addDoc,deleteDoc,runTransaction}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 try{
 const app=initializeApp({apiKey:"AIzaSyDM-2YxQx-_d0dpusKYodFIeVW9onYd0VM",authDomain:"karunacjt-ba8e9.firebaseapp.com",projectId:"karunacjt-ba8e9",storageBucket:"karunacjt-ba8e9.firebasestorage.app",messagingSenderId:"776029173449",appId:"1:776029173449:web:de4cbb1a29cd4ea353ff18",measurementId:"G-KW9FKWW680"});
 const db=getFirestore(app);
 window.FBAUTH='';try{await signInAnonymously(getAuth(app))}catch(e){window.FBAUTH=e.code||String(e);console.warn('Anonymous auth tidak aktif, lanjut tanpa login Firebase',e.code)}
-window.FB={db,collection,doc,writeBatch,onSnapshot,getDocs,setDoc,getDoc,query,where,addDoc,deleteDoc,auth:getAuth(app),signInAnonymously};
+window.FB={db,collection,doc,writeBatch,onSnapshot,getDocs,setDoc,getDoc,query,where,addDoc,deleteDoc,runTransaction,auth:getAuth(app),signInAnonymously};
 }catch(e){console.error(e)}
 window.dispatchEvent(new Event('fbready'));
 </script>
@@ -579,13 +579,22 @@ const dbPendSave=()=>{try{DBPEND.length?localStorage.setItem('kc_pend',JSON.stri
 const dbId=(k,i)=>k+'__'+String(i).split('/').join('_');
 function dbStatus(t){const a=$('#dbs'),b=$('#dbl');if(a)a.textContent=t+(DBPEND.length?' · '+DBPEND.length+' data lokal belum masuk':'');if(b)b.textContent=DBON?'Terhubung ke database online.':'Data tersimpan di browser perangkat ini.';const r=$('#rst');if(r)r.style.display=DBON?'none':''}
 function dbDocs(){const m={};for(const k in S){const v=S[k];if(Array.isArray(v))v.forEach(x=>{if(x&&x.id!=null)m[dbId(k,x.id)]={k,i:String(x.id),j:JSON.stringify(x)}});else if(v!==undefined)m[dbId('meta',k)]={k,m:1,j:JSON.stringify(v)}}return m}
-function dbPush(){if(!DBON||APPLYING)return;clearTimeout(dbT);dbT=setTimeout(dbFlush,500)}
-async function dbFlush(){const cur=dbDocs(),ops=[];DBBIG=[];for(const id in cur){if(SNAP[id]===cur[id].j)continue;if(cur[id].j.length>950000){DBBIG.push(id);toast('Satu data terlalu besar (foto/berkas) sehingga TIDAK tersimpan ke database online. Kurangi jumlah/ukuran berkas atau gunakan Google Drive.',8000);continue}ops.push(['s',id,cur[id]])}for(const id in SNAP)if(!(id in cur))ops.push(['d',id]);if(!ops.length)return;
+function dbPush(){if(!DBON||APPLYING)return;clearTimeout(dbT);dbT=setTimeout(dbFlush,200)}
+async function dbFlush(){if(DBFL){dbPush();return}DBFL=1;try{await dbFlush0()}finally{DBFL=0}}
+async function dbFlush0(){const cur=dbDocs(),ops=[];DBBIG=[];for(const id in cur){if(SNAP[id]===cur[id].j)continue;if(cur[id].j.length>950000){DBBIG.push(id);toast('Satu data terlalu besar (foto/berkas) sehingga TIDAK tersimpan ke database online. Kurangi jumlah/ukuran berkas atau gunakan Google Drive.',8000);continue}ops.push(['s',id,cur[id]])}for(const id in SNAP)if(!(id in cur))ops.push(['d',id]);if(!ops.length)return;
 dbStatus('Menyimpan…');
-for(let i=0;i<ops.length;i+=400){const part=ops.slice(i,i+400),b=FB.writeBatch(FB.db);part.forEach(([t,id,v])=>{const r=FB.doc(FB.db,'karuna',id);t=='s'?b.set(r,v):b.delete(r)});
-try{await b.commit()}catch(e){console.error(e);dbErr(e,'simpan');dbStatus('Gagal menyimpan ke database');toast('Gagal menyimpan ke database online. Periksa koneksi internet, data masih ada di perangkat ini.',6000);return}
+const upd=ops.filter(o=>o[0]=='s'&&SNAP[o[1]]!==undefined),rest=ops.filter(o=>!upd.includes(o));for(let i=0;i<rest.length;i+=400){const part=rest.slice(i,i+400),b=FB.writeBatch(FB.db);part.forEach(([t,id,v])=>{const r=FB.doc(FB.db,'karuna',id);t=='s'?b.set(r,v):b.delete(r)});
+try{await b.commit()}catch(e){console.error(e);dbErr(e,'simpan');dbStatus('Gagal menyimpan ke database');toast('Gagal menyimpan ke database online. Periksa koneksi internet, data masih ada di perangkat ini.',6000);dbRetrySoon();return}
 part.forEach(([t,id,v])=>{t=='s'?SNAP[id]=v.j:delete SNAP[id]})}
-DBLAST=Date.now();dbStatus('Tersimpan di database')}
+let mg=0;for(const [,id,v] of upd){try{const rr=FB.doc(FB.db,'karuna',id),fj=await FB.runTransaction(FB.db,async tx=>{const s=await tx.get(rr),cj=s.exists()?s.data().j:null,j=cj==null||cj===SNAP[id]?v.j:dbMergeJ(SNAP[id],v.j,cj);tx.set(rr,{...v,j});return j});SNAP[id]=fj;if(fj!==v.j){mg=1;dbApply(v,fj)}}catch(e){console.error(e);dbErr(e,'simpan');dbStatus('Gagal menyimpan ke database');toast('Gagal menyimpan ke database online. Periksa koneksi internet, data masih ada di perangkat ini.',6000);dbRetrySoon();return}}
+DBBO=0;DBLAST=Date.now();dbStatus('Tersimpan di database');dbPersist();if(mg){APPLYING=1;saveLocal();APPLYING=0;dbRefresh()}}
+let DBFL=0,DBBO=0,dbRT=null,dbPT=null;
+const dbH=s=>{s=String(s);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h},
+dbMergeJ=(base,mine,theirs)=>{try{const b=JSON.parse(base),m=JSON.parse(mine),t=JSON.parse(theirs),J=JSON.stringify;if(![b,m,t].every(o=>o&&typeof o=='object'&&!Array.isArray(o)))return mine;const r={...t};for(const k in m)if(J(m[k])!==J(b[k]))r[k]=m[k];for(const k in b)if(!(k in m))delete r[k];return J(r)}catch(e){return mine}},
+dbApply=(v,j)=>{const o=JSON.parse(j);if(v.m)S[v.k]=o;else{const a=S[v.k]=S[v.k]||[],ix=a.findIndex(x=>String(x.id)==String(o.id));ix<0?a.push(o):a[ix]=o}},
+dbPersist=()=>{try{const o={};for(const id in SNAP)o[id]=dbH(SNAP[id]);localStorage.setItem('kc_bh',JSON.stringify(o))}catch(e){}},
+dbPersistSoon=()=>{clearTimeout(dbPT);dbPT=setTimeout(dbPersist,2000)},
+dbRetrySoon=()=>{clearTimeout(dbRT);DBBO=Math.min((DBBO||2000)*2,60000);dbRT=setTimeout(()=>{DBON?dbFlush():dbStart()},DBBO)};
 function dbRefresh(){if($('#dlg').open||$('#lw').style.display=='block')return;if(U&&$('#app').style.display!='none'){try{go(view)}catch(e){}}else if($('#lf').style.display!='none')fillU()}
 async function dbStart(){if(!window.FB){DBERR='Pustaka Firebase tidak termuat (internet atau pemblokir)';dbStatus('Mode offline');return}
 if(DBBUSY)return;DBBUSY=1;
@@ -593,13 +602,16 @@ try{dbStatus('Menghubungkan…');if(window.FBAUTH&&FB.auth&&!FB.auth.currentUser
 const col=FB.collection(FB.db,'karuna'),sn=await FB.getDocs(col);DBERR='';
 if(sn.empty){DBON=1;SNAP={};await dbFlush()}
 else{const N={},L=dbDocs(),C={};SNAP={};sn.forEach(d=>{const v=d.data();C[d.id]=1;SNAP[d.id]=v.j;const o=JSON.parse(v.j);if(v.m)N[v.k]=o;else(N[v.k]=N[v.k]||[]).push(o)});
-dbPendCalc(L,C);for(const k in S)if(Array.isArray(S[k])&&!N[k])N[k]=[];['members','events','rapat','umem','stim','div','rutin','tahunan','keu','ajuan','sk','skkt','surat'].forEach(k=>{if(!N[k])N[k]=[]});if(N.rutinV===undefined)N.rutinV=2;N.init=1;NOSEED=1;for(const k in N)if(Array.isArray(N[k]))N[k].sort((a,b)=>(+a.id||0)-(+b.id||0));
-S=N;fix();purgeFoto();saveLocal();DBON=1;dbPush();dbRefresh();dbStatus('Tersambung ke database');if(DBPEND.length)toast('Ada '+DBPEND.length+' data di perangkat ini yang belum ada di database. Ketuk status database di bagian atas untuk melihat dan menggabungkan.',9000)}
-DBLAST=Date.now();if(!DBUNSUB)DBUNSUB=FB.onSnapshot(col,s2=>{if(s2.metadata.hasPendingWrites)return;let ch=0;
+dbPendCalc(L,C);const B=(()=>{try{return JSON.parse(localStorage.getItem('kc_bh')||'null')}catch(e){return null}})();
+if(B){for(const id in L){const x=L[id];if(x.m||x.k=='div')continue;const c=C[id],ins=()=>{const o=JSON.parse(x.j),a=N[x.k]=N[x.k]||[],ix=a.findIndex(z=>String(z.id)==x.i);ix<0?a.push(o):a[ix]=o};
+if(!c){if(!(id in B))ins()}else if(id in B&&dbH(x.j)!==B[id]&&dbH(SNAP[id])===B[id])ins()}DBPEND=[];dbPendSave()}
+for(const k in S)if(Array.isArray(S[k])&&!N[k])N[k]=[];['members','events','rapat','umem','stim','div','rutin','tahunan','keu','ajuan','sk','skkt','surat'].forEach(k=>{if(!N[k])N[k]=[]});if(N.rutinV===undefined)N.rutinV=2;N.init=1;NOSEED=1;for(const k in N)if(Array.isArray(N[k]))N[k].sort((a,b)=>(+a.id||0)-(+b.id||0));
+S=N;fix();purgeFoto();saveLocal();DBON=1;dbPush();dbRefresh();dbStatus('Tersambung ke database');dbPersist();if(DBPEND.length)toast('Ada '+DBPEND.length+' data di perangkat ini yang belum ada di database. Ketuk status database di bagian atas untuk melihat dan menggabungkan.',9000)}
+DBLAST=Date.now();if(!DBUNSUB)DBUNSUB=FB.onSnapshot(col,s2=>{if(s2.metadata.hasPendingWrites)return;let ch=0,mp=0;
 s2.docChanges().forEach(c=>{const id=c.doc.id,v=c.doc.data();
 if(c.type=='removed'){if(SNAP[id]===undefined)return;delete SNAP[id];if(!v.m&&Array.isArray(S[v.k]))S[v.k]=S[v.k].filter(x=>String(x.id)!=v.i);ch=1}
-else{if(SNAP[id]===v.j)return;SNAP[id]=v.j;const o=JSON.parse(v.j);if(v.m)S[v.k]=o;else{const a=S[v.k]=S[v.k]||[],ix=a.findIndex(x=>String(x.id)==String(o.id));ix<0?a.push(o):a[ix]=o}ch=1}});
-if(ch){APPLYING=1;saveLocal();APPLYING=0;dbRefresh()}},e=>{console.error(e);dbErr(e,'sinkron');DBUNSUB=null;dbStatus('Koneksi database terputus')})}
+else{if(SNAP[id]===v.j)return;const old=SNAP[id],lo=v.m?S[v.k]:(S[v.k]||[]).find(x=>String(x.id)==v.i),lj=lo===undefined?undefined:JSON.stringify(lo);SNAP[id]=v.j;let jj=v.j;if(old!==undefined&&lj!==undefined&&lj!==old){jj=dbMergeJ(old,lj,v.j);if(jj!==v.j)mp=1}dbApply(v,jj);ch=1}});
+if(ch){APPLYING=1;saveLocal();APPLYING=0;dbRefresh();dbPersistSoon();if(mp)dbPush()}},e=>{console.error(e);dbErr(e,'sinkron');DBUNSUB=null;dbStatus('Koneksi database terputus')})}
 catch(e){console.error(e);DBON=0;dbErr(e,'sambung');dbStatus('Mode offline (gagal terhubung ke database)')}finally{DBBUSY=0}}
 window.addEventListener('fbready',dbStart);if(window.FB)setTimeout(dbStart,0);
 /* ===== Cek status database, pemulihan data lokal, cadangan ===== */
@@ -628,7 +640,7 @@ async function dbRetry(){toast('Menghubungkan…',1500);if(DBON){await dbFlush()
 function dbMerge(){if(!DBON)return toast('Belum tersambung ke database');if(!DBPEND.length)return;if(!confirm('Gabungkan '+DBPEND.length+' data dari perangkat ini ke database online? Data yang sudah dihapus pengguna lain dari database bisa muncul kembali.'))return;
 let n=0;DBPEND.forEach(x=>{if(x.k=='div')return;let o;try{o=JSON.parse(x.j)}catch(e){return}const a=S[x.k]=S[x.k]||[];if(!a.some(z=>String(z.id)==String(o.id))){a.push(o);n++}});DBPEND=[];dbPendSave();save();toast(n+' data digabungkan dan sedang dikirim ke database',4000);dbStatus(DBON?'Menyimpan…':'');dbInfo()}
 function dbBackup(){try{const b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cadangan-karuna-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){toast('Gagal membuat cadangan')}}
-window.addEventListener('online',()=>{if(!DBON)dbStart()});setInterval(()=>{if(!DBON&&window.FB&&navigator.onLine)dbStart()},60000);
+window.addEventListener('online',()=>{if(!DBON)dbStart();else dbFlush()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&DBON)dbFlush()});window.addEventListener('pagehide',()=>{if(DBON)dbFlush()});setInterval(()=>{if(DBON&&!document.hidden)dbFlush()},30000);setInterval(()=>{if(!DBON&&window.FB&&navigator.onLine)dbStart()},60000);
 
 function resetData(){if(DBON)return toast('Reset dinonaktifkan karena database online aktif');if(!confirm('Kosongkan SEMUA data di perangkat ini? Tindakan ini tidak dapat dibatalkan.'))return;S=seed();fix();save();fillU();toast('Data di perangkat ini dikosongkan')}
 function toast(t,ms){const x=$('#toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',ms||2000)}
