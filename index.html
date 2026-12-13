@@ -2761,7 +2761,7 @@ function buka(d){
 }
 async function tampil(judul,isi,data,tag){
   if(!ada||Notification.permission!='granted')return false;
-  const o={body:String(isi||'').slice(0,160),tag,data,icon:LOGO,vibrate:[200,100,200],renotify:true};
+  const o={body:String(isi||'').slice(0,160),tag,data,icon:LOGO,vibrate:[200,100,200]};
   try{
     if(reg)await reg.showNotification(judul,o);
     else{const n=new Notification(judul,o);n.onclick=()=>{focus();buka(data);n.close()}}
@@ -2778,8 +2778,8 @@ function kumpul(me){
   (S.pbls||[]).filter(b=>b.k!=me.k).forEach(b=>{const p=msgFind(b.pid);if(p&&msgFor(p,me))tambah('b'+b.id,b.tgl||b.ts,'↩️ Balasan dari '+msgName(b.k),b.isi||b.teks||'Ada balasan baru',{t:'pesan'})});
   Object.values(CH.m).forEach(x=>{
     if(x.from==me.k||!(x.grp?chKel():chCanRoom(x.room)))return;
-    if(CH.open&&CH.room==x.room&&document.visibilityState=='visible')return;
-    tambah('c'+x.id,x.ts,'💬 '+x.nama+(chIsMulti(x.room)?' · '+chRoomTitle(x.room):''),x.teks||'Mengirim lampiran',{t:'chat',room:x.room})
+    if(CH.open&&CH.room==x.room&&document.visibilityState=='visible'){if(st&&!st.ids.includes('c'+x.ts+x.from)){st.ids.push('c'+x.ts+x.from);simpan()}return}
+    tambah('c'+x.ts+x.from,x.ts,'💬 '+x.nama+(chIsMulti(x.room)?' · '+chRoomTitle(x.room):''),x.teks||'Mengirim lampiran',{t:'chat',room:x.room})
   });
   if(skRole())PB.filter(x=>x.status=='Baru').forEach(x=>tambah('s'+x._id,x.ts,'📩 Pengajuan SKKT baru',x.pihak,{t:'skreq'}));
   if(U.role=='pengurus'&&isKS())(S.saran||[]).filter(x=>!x.baca).forEach(x=>tambah('m'+x.id,x.ts,'📝 Masukan baru',x.isi,{t:'saran'}));
@@ -2840,5 +2840,49 @@ const _db=dbRefresh;dbRefresh=function(){_db();periksa()};
 const _pb=pbRefresh;pbRefresh=function(){_pb();periksa()};
 setInterval(periksa,5000);
 })();
+</script>
+<script type="module">
+/* ===== Push saat aplikasi tertutup (Firebase Cloud Messaging + Apps Script) ===== */
+import{getMessaging,getToken,isSupported}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+const VAPID='BPT_dlLc9GYGNIju-3TXkGqyHZ2g9fZxPQd3LJBSUixfZUDT1Ht7OiF_HbG6rXSjQ0bV-isiOJA83EPVvLd-ywo';
+const KIRIM='https://script.google.com/macros/s/AKfycby3h8ZiOYBlcLP0DquHaHKicWWtUxeY-3u3v1cy5rgzxY3B8RbCmmra0FNEAHnSTo7J/exec';
+const siap=!VAPID.startsWith('ISI_')&&!KIRIM.startsWith('ISI_');
+let token='',cap='';
+async function daftar(){
+  try{
+    const me=window.FB&&typeof U!='undefined'&&U&&msgMe();
+    if(!siap||!me||!('Notification' in window)||Notification.permission!='granted'||!await isSupported())return;
+    if(!token){const reg=await navigator.serviceWorker.ready;token=await getToken(getMessaging(getApp()),{vapidKey:VAPID,serviceWorkerRegistration:reg})}
+    const ks=chKeys(),c=me.k+ks.join('|');
+    if(!token||c==cap)return;
+    await FB.setDoc(FB.doc(FB.db,'karuna_token',token),{k:me.k,ks,t:Date.now()});cap=c
+  }catch(e){console.warn('daftar push',e)}
+}
+function kirim(ps,dari,judul,isi,tag,d){
+  if(siap)fetch(KIRIM,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({ps,dari,judul,isi:String(isi||'').slice(0,160),tag:'kc-'+tag,d:JSON.stringify(d)})}).catch(e=>console.warn('kirim push',e))
+}
+const _post=chPost;
+chPost=function(m){_post(m);if(CH.mode=='fb')kirim(m.ps,m.from,'💬 '+m.nama,m.teks,'c'+m.ts+m.from,{t:'chat',room:m.room})};
+const tahu=new Set();
+const semua=()=>[...(S.pesan||[]).map(x=>['p',x]),...(S.pbls||[]).map(x=>['b',x]),...(S.notif||[]).map(x=>['n',x])];
+const catat=()=>semua().forEach(([j,x])=>tahu.add(j+x.id));
+catat();
+const _ref=dbRefresh;dbRefresh=function(){catat();_ref()};
+const _save=save;
+save=function(){
+  _save();
+  try{
+    semua().forEach(([j,x])=>{
+      if(tahu.has(j+x.id))return;tahu.add(j+x.id);
+      if(!U||Date.now()-Date.parse(x.tgl)>12e4)return;
+      const aku=(msgMe()||{}).k;
+      if(j=='p')kirim(msgRc(x),aku,'✉️ '+x.dari.nama,x.judul||x.teks,j+x.id,{t:'pesan'});
+      else if(j=='b'){const p=msgFind(x.pid);if(p)kirim([...msgRc(p),p.dari.k],x.k,'↩️ '+x.nama,x.teks,j+x.id,{t:'pesan'})}
+      else kirim(['m'+x.mid],'','🔔 Notifikasi baru',x.teks,j+x.id,{t:'notif'})
+    })
+  }catch(e){console.warn('push data',e)}
+};
+setInterval(daftar,5000);
 </script>
 </body></html>
