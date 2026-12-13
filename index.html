@@ -599,7 +599,7 @@ function dbRefresh(){if($('#dlg').open||$('#lw').style.display=='block')return;i
 async function dbStart(){if(!window.FB){DBERR='Pustaka Firebase tidak termuat (internet atau pemblokir)';dbStatus('Mode offline');return}
 if(DBBUSY)return;DBBUSY=1;
 try{dbStatus('Menghubungkan…');if(window.FBAUTH&&FB.auth&&!FB.auth.currentUser){try{await FB.signInAnonymously(FB.auth);window.FBAUTH=''}catch(e){window.FBAUTH=e.code||String(e)}}
-const col=FB.collection(FB.db,'karuna'),sn=await FB.getDocs(col);DBERR='';
+const col=FB.collection(FB.db,'karuna'),sn=await new Promise((ok,no)=>{const w=setTimeout(()=>{u();no(new Error('timeout'))},20000),u=FB.onSnapshot(col,{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;clearTimeout(w);ok(s);setTimeout(u,15000)},e=>{clearTimeout(w);no(e)})});DBERR='';
 if(sn.empty){DBON=1;SNAP={};await dbFlush()}
 else{const N={},L=dbDocs(),C={};SNAP={};sn.forEach(d=>{const v=d.data();C[d.id]=1;SNAP[d.id]=v.j;const o=JSON.parse(v.j);if(v.m)N[v.k]=o;else(N[v.k]=N[v.k]||[]).push(o)});
 dbPendCalc(L,C);const B=(()=>{try{return JSON.parse(localStorage.getItem('kc_bh')||'null')}catch(e){return null}})();
@@ -1835,7 +1835,7 @@ $('#dlg').addEventListener('close',()=>{if(msgThr){msgThr=null;if(view=='pesan')
    jadi tidak memicu penyegaran halaman utama. Jika database belum tersedia/diizinkan,
    otomatis beralih ke mode lokal (antar tab di perangkat ini). */
 const CH={m:{},pr:{},me:null,mode:'',note:'',open:0,room:null,unsub:[],hb:null,pt:null,rd:{},init:0,rp:null,mn:{},ml:[],mi:0,mat:0,mpos:0,sig:'',on:null,col:null};
-const CH_RET=3*864e5,CH_ON=100000;
+const CH_RET=3*864e5,CH_ON=420000;
 const chLs=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const chRoomDm=(a,b)=>'dm:'+[a,b].sort().join(':');
 const chPeer=r=>r.slice(3).split(':').find(k=>k!=CH.me.k);
@@ -2212,11 +2212,11 @@ async function chVnSend(room,blob,mime,ext,dur){let du='';try{du=await fb64(blob
 chMediaGo(room,'audio',du,'vn-'+Date.now()+'.'+ext,mime.split(';')[0],'Obrolan Suara',{dur,inl:du.length<=400000?du:''})}
 
 /* --- status aktif (presence) --- */
-function chBeat(){const me=CH.me;if(!me)return;const d={k:me.k,nama:me.nama,jab:me.jab,ts:Date.now()};
+function chBeat(){const me=CH.me;if(!me)return;if(CH.mode=='fb'){if(Date.now()-(CH.lb||0)<170000)return;CH.lb=Date.now()}const d={k:me.k,nama:me.nama,jab:me.jab,ts:Date.now()};
 if(CH.mode=='fb')FB.setDoc(FB.doc(FB.db,'karuna_pr',me.k),d).catch(er=>console.warn('presence',er.code||er));
 else{const p=chLs('kc_pr',{});p[me.k]=d;try{localStorage.setItem('kc_pr',JSON.stringify(p))}catch(e){}CH.pr[me.k]=d}}
 function chPresence(){if(!CH.me)return;
-if(CH.mode=='fb')FB.getDocs(FB.collection(FB.db,'karuna_pr')).then(sn=>{const p={};sn.forEach(d=>{const v=d.data();p[v.k||d.id]=v});CH.pr=p;chBadge();if(CH.open){chHead();if(!CH.room)chList()}}).catch(er=>console.warn('presence',er.code||er));
+if(CH.mode=='fb'){if(document.hidden)return;if(Date.now()-(CH.lp||0)<170000){chBadge();if(CH.open){chHead();if(!CH.room)chList()}return}CH.lp=Date.now();FB.getDocs(FB.query(FB.collection(FB.db,'karuna_pr'),FB.where('ts','>',Date.now()-CH_ON))).then(sn=>{const p={};sn.forEach(d=>{const v=d.data();p[v.k||d.id]=v});CH.pr=p;chBadge();if(CH.open){chHead();if(!CH.room)chList()}}).catch(er=>console.warn('presence',er.code||er))}
 else{CH.pr=chLs('kc_pr',{});chBadge();if(CH.open){chHead();if(!CH.room)chList()}}}
 
 /* --- sambungan: Firestore atau lokal --- */
@@ -2243,7 +2243,7 @@ if(window.FB)chFbStart();else{chLocalStart()}
 CH.sig=chKeys().join('|');chDefaults();
 chBeat();chPresence();CH.hb=setInterval(()=>{if(document.visibilityState=='visible')chBeat()},45000);CH.pt=setInterval(()=>{chResub();if(CH.open)chPresence();else chBadge()},30000);
 chList();chBadge()}
-function chStop(keep){if(CH.me&&!keep){try{if(CH.mode=='fb')FB.setDoc(FB.doc(FB.db,'karuna_pr',CH.me.k),{k:CH.me.k,nama:CH.me.nama,jab:CH.me.jab,ts:0});else{const p=chLs('kc_pr',{});delete p[CH.me.k];localStorage.setItem('kc_pr',JSON.stringify(p))}}catch(e){}}
+function chStop(keep){CH.lb=CH.lp=0;if(CH.me&&!keep){try{if(CH.mode=='fb')FB.setDoc(FB.doc(FB.db,'karuna_pr',CH.me.k),{k:CH.me.k,nama:CH.me.nama,jab:CH.me.jab,ts:0});else{const p=chLs('kc_pr',{});delete p[CH.me.k];localStorage.setItem('kc_pr',JSON.stringify(p))}}catch(e){}}
 CH.unsub.forEach(f=>{try{f()}catch(e){}});CH.unsub=[];clearInterval(CH.hb);clearInterval(CH.pt);
 if(!keep){CH.me=null;CH.open=0;CH.room=null;const w=$('#cw');if(w){w.style.display='none';w.classList.remove('op')}}}
 {const _en2=enter;enter=function(rs){_en2(rs);try{chStart()}catch(e){console.error(e)}};
